@@ -1,0 +1,319 @@
+
+import { useState } from "react";
+
+const topics = [
+  {
+    id: "memory",
+    name: "Memory",
+    color: "#7C3AED",
+    subtopics: ["Multi-Store Model", "Working Memory Model", "Forgetting", "Eyewitness Testimony"],
+    notes: `Memory is the process of encoding, storing and retrieving information.\n\n**Multi-Store Model (Atkinson & Shiffrin, 1968):** Information flows from sensory register → short-term memory (STM) → long-term memory (LTM). STM has limited capacity (7±2 items) and duration (15–30s). LTM has unlimited capacity and can last a lifetime.\n\n**Working Memory Model (Baddeley & Hitch, 1974):** Replaces STM with an active system: Central Executive (controls attention), Phonological Loop (verbal/auditory info), Visuospatial Sketchpad (visual/spatial info), Episodic Buffer (links WMM to LTM).\n\n**Forgetting:** Can occur due to decay (fading over time), interference (proactive or retroactive), or retrieval failure (missing cues).\n\n**Eyewitness Testimony:** Memory is reconstructive and can be distorted by leading questions (Loftus & Palmer), post-event information, and anxiety.`
+  },
+  {
+    id: "perception",
+    name: "Perception",
+    color: "#0891B2",
+    subtopics: ["Visual Cues", "Perceptual Set", "Gibson's Theory", "Gregory's Theory"],
+    notes: `Perception is the process of interpreting sensory information.\n\n**Gibson's Direct Theory:** Perception is bottom-up — we directly pick up affordances from the environment without needing prior knowledge. Optic flow patterns guide movement.\n\n**Gregory's Constructivist Theory:** Perception is top-down — we use prior knowledge and expectations to construct our perception. Explains visual illusions (e.g. Müller-Lyer).\n\n**Perceptual Set:** A readiness to perceive things in a certain way, influenced by expectation, motivation, emotion and culture.\n\n**Depth cues:** Monocular (texture gradient, linear perspective, relative size) and binocular (retinal disparity, convergence).`
+  },
+  {
+    id: "development",
+    name: "Development",
+    color: "#059669",
+    subtopics: ["Piaget's Stages", "Vygotsky", "Dweck's Mindset", "Willingham"],
+    notes: `**Piaget's Stages of Cognitive Development:**\n- Sensorimotor (0–2): Object permanence\n- Preoperational (2–7): Egocentrism, lack of conservation\n- Concrete Operational (7–11): Conservation, logical thinking\n- Formal Operational (11+): Abstract reasoning\n\n**Vygotsky:** Emphasised social interaction. Zone of Proximal Development (ZPD) = what a child can do with help. Scaffolding supports learning within the ZPD.\n\n**Dweck's Mindset Theory:** Growth mindset (ability can be developed) vs. Fixed mindset (ability is innate). Praise for effort encourages growth mindset.\n\n**Willingham's Learning Theory:** Memory is the residue of thought. Students learn what they think about. Cognitive load must be managed.`
+  },
+  {
+    id: "research",
+    name: "Research Methods",
+    color: "#D97706",
+    subtopics: ["Experiments", "Observations", "Self-Reports", "Ethics"],
+    notes: `**Experiments:** Lab (high control, low ecological validity), Field (natural setting, less control), Natural (no manipulation).\n\n**Variables:** Independent Variable (IV) is manipulated; Dependent Variable (DV) is measured. Extraneous variables must be controlled.\n\n**Observations:** Naturalistic vs. controlled; participant vs. non-participant; overt vs. covert. Reliability checked via inter-rater reliability.\n\n**Self-Reports:** Questionnaires (closed/open questions) and interviews (structured/unstructured). Social desirability bias is a limitation.\n\n**Ethics (BPS Guidelines):** Informed consent, right to withdraw, deception only if justified, debriefing, confidentiality, protection from harm.\n\n**Data:** Quantitative (numerical, objective) vs. Qualitative (descriptive, rich detail). Mean, median, mode for central tendency.`
+  },
+  {
+    id: "social",
+    name: "Social Influence",
+    color: "#BE185D",
+    subtopics: ["Conformity", "Obedience", "Milgram", "Zimbardo"],
+    notes: `**Conformity:** Changing behaviour/beliefs to match the group. Types: compliance (public only), identification, internalisation (genuine change).\n\n**Reasons for conformity:** Normative Social Influence (desire to be liked), Informational Social Influence (desire to be right).\n\n**Asch (1951):** Line experiment — 75% conformed at least once. Conformity increased with group size (up to 3–4 people) and unanimity.\n\n**Obedience:** Following orders from an authority figure.\n\n**Milgram (1963):** 65% of participants continued to 450V. Factors: proximity to learner, legitimacy of authority, presence of allies.\n\n**Zimbardo (1971):** Stanford Prison Experiment — normal people adopted oppressive roles. Situational explanation for behaviour.`
+  },
+  {
+    id: "language",
+    name: "Language & Thought",
+    color: "#7C3AED",
+    subtopics: ["Piaget on Language", "Vygotsky on Language", "Whorfian Hypothesis", "Language Acquisition"],
+    notes: `**Piaget:** Thought precedes language. Egocentric speech (age 2–7) reflects preoperational thinking. Language reflects cognitive development stages.\n\n**Vygotsky:** Language and thought start separately but merge around age 2. Inner speech (private speech) helps regulate thinking and problem solving.\n\n**Sapir-Whorf Hypothesis (Linguistic Relativity):** Language shapes thought. Strong version: language determines thought. Weak version: language influences thought.\n\n**Evidence:** Colour perception studies show people discriminate colours faster when their language has distinct terms for them.\n\n**Language Acquisition:** Behaviourist (Skinner) — imitation & reinforcement. Nativist (Chomsky) — Language Acquisition Device (LAD) is innate.`
+  },
+  {
+    id: "brain",
+    name: "The Brain & Neuropsychology",
+    color: "#DC2626",
+    subtopics: ["Brain Structures", "Localisation", "Neuroplasticity", "Case Studies"],
+    notes: `**Key brain areas:**\n- Frontal lobe: planning, decision-making, personality\n- Temporal lobe: hearing, memory, language\n- Parietal lobe: spatial processing, touch\n- Occipital lobe: vision\n- Cerebellum: coordination\n- Hippocampus: forming new memories\n\n**Localisation of function:** Specific areas responsible for specific functions. Broca's area (speech production), Wernicke's area (language comprehension).\n\n**Neuroplasticity:** The brain's ability to reorganise and form new connections, especially after injury.\n\n**Key case studies:** Phineas Gage (frontal lobe damage → personality change), HM (hippocampus removal → anterograde amnesia).`
+  },
+];
+
+const keyStudies = [
+  { researcher: "Loftus & Palmer", year: 1974, topic: "Memory / EWT", aim: "To investigate how post-event information affects memory.", method: "Lab experiment. Participants watched car crash videos and answered questions with different verb ('smashed', 'hit').", result: "'Smashed' condition estimated higher speeds and were more likely to report seeing broken glass (there was none).", evaluation: "High control (lab), but lacks ecological validity. Ethical — no lasting harm. Demand characteristics possible." },
+  { researcher: "Bandura", year: 1961, topic: "Development / Aggression", aim: "To show that aggression is learned through observation (Social Learning Theory).", method: "Children observed an adult model being aggressive towards a Bobo doll, then were frustrated and left with toys including the Bobo doll.", result: "Children who observed aggression imitated the behaviour, especially same-sex models.", evaluation: "Controlled, but artificial. Ethical concerns — induced aggression in children. Cannot generalise to real-world violence." },
+  { researcher: "Milgram", year: 1963, topic: "Social Influence / Obedience", aim: "To investigate obedience to authority even when instructions conflict with conscience.", method: "Participants told to give electric shocks to a 'learner' (confederate) for wrong answers. Shocks went up to 450V.", result: "65% went to the maximum 450V. Most showed distress but continued under pressure.", evaluation: "High internal validity. Serious ethical issues — deception, psychological harm. Debriefed. High mundane realism." },
+  { researcher: "Asch", year: 1951, topic: "Social Influence / Conformity", aim: "To investigate conformity to a clearly wrong majority.", method: "Participants judged line lengths in a group of confederates who gave wrong answers on 12 of 18 trials.", result: "37% of answers were wrong (conforming). 75% conformed at least once.", evaluation: "Controlled lab setting. Ethical — mild deception. Cultural bias (American male sample). Artificial task." },
+  { researcher: "Piaget", year: 1952, topic: "Development / Cognition", aim: "To describe universal stages of cognitive development in children.", method: "Clinical interviews and observations of children at different ages performing tasks (e.g. conservation, object permanence).", result: "Children pass through four invariant stages: sensorimotor, preoperational, concrete operational, formal operational.", evaluation: "Large sample, but based on observations of his own children. Underestimates children's abilities. Influential theory." },
+  { researcher: "Zimbardo", year: 1971, topic: "Social Influence / Roles", aim: "To investigate whether people conform to assigned social roles.", method: "22 male students assigned as 'guards' or 'prisoners' in a simulated prison for 2 weeks.", result: "Stopped after 6 days. Guards became abusive, prisoners became passive and distressed.", evaluation: "Unique study, but massive ethical issues. Small androcentric sample. Zimbardo's dual role (researcher + superintendent) is a bias." },
+  { researcher: "HM (Milner)", year: 1953, topic: "Brain / Memory", aim: "To understand the role of the hippocampus in memory.", method: "Case study of Henry Molaison, whose hippocampus was removed to treat epilepsy.", result: "HM developed severe anterograde amnesia — could not form new long-term memories. STM and procedural memory intact.", evaluation: "Unique and informative case. Lacks generalisability. Ethical issues around ongoing study of a vulnerable person." },
+];
+
+const quizBank = [
+  { q: "What is the capacity of short-term memory according to Miller (1956)?", a: "7 ± 2 items (5–9 items)", topic: "Memory" },
+  { q: "Name the four components of Baddeley & Hitch's Working Memory Model.", a: "Central Executive, Phonological Loop, Visuospatial Sketchpad, Episodic Buffer", topic: "Memory" },
+  { q: "What percentage of Milgram's participants went to the full 450V?", a: "65%", topic: "Social Influence" },
+  { q: "What is the Zone of Proximal Development (ZPD)?", a: "The gap between what a learner can do alone and what they can do with guidance.", topic: "Development" },
+  { q: "What is the difference between normative and informational social influence?", a: "Normative = desire to fit in/be liked. Informational = desire to be correct.", topic: "Social Influence" },
+  { q: "What did Loftus & Palmer find when using the word 'smashed' vs 'hit'?", a: "'Smashed' led to higher speed estimates and false memories of broken glass.", topic: "Memory" },
+  { q: "Name Piaget's four stages of cognitive development in order.", a: "Sensorimotor, Preoperational, Concrete Operational, Formal Operational", topic: "Development" },
+  { q: "What brain area is associated with speech production?", a: "Broca's area (left frontal lobe)", topic: "Brain" },
+  { q: "What is neuroplasticity?", a: "The brain's ability to reorganise and form new neural connections, especially after damage.", topic: "Brain" },
+  { q: "What is the difference between a lab experiment and a field experiment?", a: "Lab = controlled setting, low ecological validity. Field = natural setting, less control.", topic: "Research Methods" },
+  { q: "What ethical principle means participants must be told what the study involved after deception?", a: "Debriefing", topic: "Research Methods" },
+  { q: "According to Gibson, what does 'affordance' mean?", a: "The potential actions offered by an object or environment that can be directly perceived.", topic: "Perception" },
+  { q: "What is proactive interference?", a: "Old memories interfering with the recall of new information.", topic: "Memory" },
+  { q: "What did Bandura's Bobo doll study demonstrate?", a: "That aggression can be learned through observation and imitation (Social Learning Theory).", topic: "Development" },
+  { q: "What is the Sapir-Whorf hypothesis?", a: "The idea that language shapes or influences thought and perception.", topic: "Language & Thought" },
+];
+
+const examQuestions = [
+  { q: "Outline the multi-store model of memory.", marks: 4, topic: "Memory", hint: "Include: sensory register, STM (capacity/duration), LTM, rehearsal loop." },
+  { q: "Describe and evaluate Milgram's study of obedience.", marks: 8, topic: "Social Influence", hint: "AO1: aim, method, results. AO2/AO3: ethics, validity, applications." },
+  { q: "Explain what is meant by 'conformity'. Give one reason why people conform.", marks: 3, topic: "Social Influence", hint: "Define conformity. Then give NSI or ISI with a brief explanation." },
+  { q: "Describe one study that supports the idea that eyewitness testimony can be unreliable.", marks: 4, topic: "Memory", hint: "Loftus & Palmer — mention IV, DV, results." },
+  { q: "Evaluate Piaget's theory of cognitive development.", marks: 6, topic: "Development", hint: "Strengths: influential, research support. Weaknesses: underestimates children, cultural bias." },
+  { q: "Explain the difference between a laboratory experiment and a field experiment.", marks: 4, topic: "Research Methods", hint: "Compare control, ecological validity, demand characteristics." },
+  { q: "Outline what is meant by neuroplasticity. Give one example.", marks: 3, topic: "Brain", hint: "Define neuroplasticity. Example: recovery after stroke, HM case." },
+  { q: "Describe Gregory's constructivist theory of perception.", marks: 4, topic: "Perception", hint: "Top-down, prior knowledge, hypotheses, visual illusions as evidence." },
+];
+
+const navItems = ["Home", "Topics", "Key Studies", "Flashcards", "Exam Practice"];
+
+export default function App() {
+  const [page, setPage] = useState("Home");
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const [flipped, setFlipped] = useState(false);
+  const [cardIdx, setCardIdx] = useState(0);
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [examIdx, setExamIdx] = useState(0);
+  const [userAnswer, setUserAnswer] = useState("");
+  const [showHint, setShowHint] = useState(false);
+  const [filterTopic, setFilterTopic] = useState("All");
+  const [studyFilter, setStudyFilter] = useState("All");
+
+  const filteredCards = filterTopic === "All" ? quizBank : quizBank.filter(c => c.topic === filterTopic);
+  const filteredStudies = studyFilter === "All" ? keyStudies : keyStudies.filter(s => s.topic.includes(studyFilter));
+  const filteredExams = filterTopic === "All" ? examQuestions : examQuestions.filter(q => q.topic === filterTopic);
+
+  const uniqueTopics = ["All", ...new Set(quizBank.map(c => c.topic))];
+
+  const styles = {
+    wrap: { minHeight: "100vh", background: "#0f0f13", color: "#e2e2e8", fontFamily: "system-ui, sans-serif" },
+    nav: { background: "#18181f", borderBottom: "1px solid #2a2a3a", padding: "0 1.5rem", display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" },
+    logo: { color: "#a78bfa", fontWeight: 700, fontSize: 18, marginRight: "1rem", padding: "1rem 0" },
+    navBtn: (active) => ({ background: active ? "#7C3AED22" : "transparent", color: active ? "#a78bfa" : "#9ca3af", border: "none", borderBottom: active ? "2px solid #7C3AED" : "2px solid transparent", padding: "1rem 0.75rem", cursor: "pointer", fontSize: 14, fontWeight: active ? 600 : 400 }),
+    main: { maxWidth: 900, margin: "0 auto", padding: "2rem 1rem" },
+    card: { background: "#1c1c26", border: "1px solid #2a2a3a", borderRadius: 12, padding: "1.5rem", marginBottom: "1rem" },
+    pill: (color) => ({ display: "inline-block", background: color + "22", color, borderRadius: 99, padding: "2px 10px", fontSize: 12, fontWeight: 600, marginBottom: 8 }),
+    btn: (color = "#7C3AED") => ({ background: color, color: "#fff", border: "none", borderRadius: 8, padding: "0.6rem 1.25rem", cursor: "pointer", fontWeight: 600, fontSize: 14 }),
+    outlineBtn: { background: "transparent", color: "#a78bfa", border: "1px solid #7C3AED", borderRadius: 8, padding: "0.5rem 1rem", cursor: "pointer", fontSize: 13 },
+    h1: { fontSize: 28, fontWeight: 700, color: "#f1f1f5", marginBottom: 8 },
+    h2: { fontSize: 20, fontWeight: 700, color: "#e2e2e8", marginBottom: 12 },
+    muted: { color: "#6b7280", fontSize: 14 },
+    grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 },
+    topicCard: (color) => ({ background: "#1c1c26", border: "1px solid #2a2a3a", borderRadius: 12, padding: "1.25rem", cursor: "pointer", borderLeft: `4px solid ${color}`, transition: "background 0.2s" }),
+    flashCard: { background: "#1c1c26", border: "1px solid #2a2a3a", borderRadius: 16, padding: "2rem", textAlign: "center", minHeight: 180, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", cursor: "pointer" },
+    tag: { background: "#2a2a3a", borderRadius: 6, padding: "2px 8px", fontSize: 12, color: "#9ca3af", display: "inline-block", marginRight: 6 },
+    textarea: { width: "100%", minHeight: 120, background: "#0f0f13", border: "1px solid #2a2a3a", borderRadius: 8, color: "#e2e2e8", padding: "0.75rem", fontSize: 14, resize: "vertical", boxSizing: "border-box" },
+    select: { background: "#1c1c26", border: "1px solid #2a2a3a", borderRadius: 8, color: "#e2e2e8", padding: "0.4rem 0.8rem", fontSize: 13, cursor: "pointer" },
+  };
+
+  return (
+    <div style={styles.wrap}>
+      <nav style={styles.nav}>
+        <span style={styles.logo}>🧠 PsychRevise</span>
+        {navItems.map(n => (
+          <button key={n} style={styles.navBtn(page === n)} onClick={() => { setPage(n); setSelectedTopic(null); setFlipped(false); setCardIdx(0); setShowAnswer(false); setUserAnswer(""); setShowHint(false); }}>
+            {n}
+          </button>
+        ))}
+      </nav>
+
+      <main style={styles.main}>
+
+        {page === "Home" && (
+          <div>
+            <div style={{ marginBottom: "2rem" }}>
+              <div style={{ ...styles.pill("#a78bfa"), fontSize: 13 }}>OCR GCSE Psychology</div>
+              <h1 style={styles.h1}>Your Revision Hub</h1>
+              <p style={{ color: "#9ca3af", fontSize: 15, maxWidth: 560 }}>All 7 topics, key studies, flashcards and exam practice in one place. Built for the OCR specification.</p>
+            </div>
+            <div style={styles.grid}>
+              {[{ icon: "📚", label: "Topics", sub: "7 topic areas with full notes", page: "Topics" }, { icon: "🔬", label: "Key Studies", sub: "7 major studies with evaluations", page: "Key Studies" }, { icon: "🃏", label: "Flashcards", sub: "15 quiz cards to test yourself", page: "Flashcards" }, { icon: "📝", label: "Exam Practice", sub: "Exam-style questions with hints", page: "Exam Practice" }].map(item => (
+                <div key={item.label} style={{ ...styles.card, cursor: "pointer" }} onClick={() => setPage(item.page)}>
+                  <div style={{ fontSize: 28, marginBottom: 8 }}>{item.icon}</div>
+                  <div style={{ fontWeight: 600, fontSize: 16, color: "#f1f1f5" }}>{item.label}</div>
+                  <div style={styles.muted}>{item.sub}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ ...styles.card, marginTop: "2rem", background: "#1a1228", border: "1px solid #7C3AED44" }}>
+              <div style={{ color: "#a78bfa", fontWeight: 600, marginBottom: 6 }}>OCR Topics Covered</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {topics.map(t => <span key={t.id} style={styles.tag}>{t.name}</span>)}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {page === "Topics" && !selectedTopic && (
+          <div>
+            <h2 style={styles.h1}>Topics</h2>
+            <p style={styles.muted}>Select a topic to view full notes.</p>
+            <div style={{ ...styles.grid, marginTop: "1rem" }}>
+              {topics.map(t => (
+                <div key={t.id} style={styles.topicCard(t.color)} onClick={() => setSelectedTopic(t)}>
+                  <div style={{ fontWeight: 600, fontSize: 15, color: "#f1f1f5", marginBottom: 6 }}>{t.name}</div>
+                  {t.subtopics.map(s => <div key={s} style={styles.muted}>{s}</div>)}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {page === "Topics" && selectedTopic && (
+          <div>
+            <button style={styles.outlineBtn} onClick={() => setSelectedTopic(null)}>← Back to Topics</button>
+            <div style={{ margin: "1.5rem 0 0.5rem" }}>
+              <span style={styles.pill(selectedTopic.color)}>{selectedTopic.name}</span>
+              <h2 style={styles.h1}>{selectedTopic.name}</h2>
+            </div>
+            <div style={styles.card}>
+              {selectedTopic.notes.split("\n\n").map((para, i) => (
+                <p key={i} style={{ color: "#d1d5db", lineHeight: 1.8, marginBottom: "1rem" }}>
+                  {para.split(/(\*\*[^*]+\*\*)/).map((chunk, j) =>
+                    chunk.startsWith("**") ? <strong key={j} style={{ color: "#f1f1f5" }}>{chunk.replace(/\*\*/g, "")}</strong> : chunk
+                  )}
+                </p>
+              ))}
+            </div>
+            <div style={{ ...styles.card, background: "#1a1228", border: "1px solid #7C3AED44" }}>
+              <div style={{ color: "#a78bfa", fontWeight: 600, marginBottom: 8 }}>Subtopics</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {selectedTopic.subtopics.map(s => <span key={s} style={styles.tag}>{s}</span>)}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {page === "Key Studies" && (
+          <div>
+            <h2 style={styles.h1}>Key Studies</h2>
+            <div style={{ marginBottom: "1rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span style={styles.muted}>Filter by:</span>
+              {["All", "Memory", "Social Influence", "Development", "Brain"].map(f => (
+                <button key={f} style={{ ...styles.outlineBtn, background: studyFilter === f ? "#7C3AED22" : "transparent", color: studyFilter === f ? "#a78bfa" : "#9ca3af" }} onClick={() => setStudyFilter(f)}>{f}</button>
+              ))}
+            </div>
+            {filteredStudies.map((s, i) => (
+              <div key={i} style={styles.card}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+                  <div>
+                    <span style={styles.pill("#a78bfa")}>{s.topic}</span>
+                    <h3 style={{ color: "#f1f1f5", fontWeight: 700, fontSize: 17, margin: 0 }}>{s.researcher} ({s.year})</h3>
+                  </div>
+                </div>
+                <div style={{ display: "grid", gap: 10 }}>
+                  {[["Aim", s.aim], ["Method", s.method], ["Results", s.result], ["Evaluation", s.evaluation]].map(([label, val]) => (
+                    <div key={label}>
+                      <div style={{ color: "#a78bfa", fontSize: 12, fontWeight: 600, textTransform: "uppercase", marginBottom: 2 }}>{label}</div>
+                      <div style={{ color: "#d1d5db", fontSize: 14, lineHeight: 1.6 }}>{val}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {page === "Flashcards" && (
+          <div>
+            <h2 style={styles.h1}>Flashcards</h2>
+            <div style={{ marginBottom: "1rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span style={styles.muted}>Topic:</span>
+              <select style={styles.select} value={filterTopic} onChange={e => { setFilterTopic(e.target.value); setCardIdx(0); setFlipped(false); }}>
+                {uniqueTopics.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <span style={{ ...styles.muted, marginLeft: "auto" }}>Card {Math.min(cardIdx + 1, filteredCards.length)} of {filteredCards.length}</span>
+            </div>
+            {filteredCards.length > 0 && (
+              <>
+                <div style={styles.flashCard} onClick={() => setFlipped(f => !f)}>
+                  {!flipped ? (
+                    <>
+                      <div style={{ color: "#6b7280", fontSize: 12, marginBottom: 12 }}>Tap to reveal answer</div>
+                      <div style={{ fontSize: 17, fontWeight: 600, color: "#f1f1f5", lineHeight: 1.6 }}>{filteredCards[cardIdx].q}</div>
+                      <div style={{ ...styles.tag, marginTop: 16 }}>{filteredCards[cardIdx].topic}</div>
+                    </>
+                  ) : (
+                    <>
+                      <div style={{ color: "#a78bfa", fontSize: 12, marginBottom: 12, fontWeight: 600 }}>ANSWER</div>
+                      <div style={{ fontSize: 16, color: "#d1d5db", lineHeight: 1.7 }}>{filteredCards[cardIdx].a}</div>
+                    </>
+                  )}
+                </div>
+                <div style={{ display: "flex", gap: 12, marginTop: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
+                  <button style={styles.outlineBtn} disabled={cardIdx === 0} onClick={() => { setCardIdx(i => i - 1); setFlipped(false); }}>← Previous</button>
+                  <button style={styles.btn()} onClick={() => { setFlipped(false); setCardIdx(i => (i + 1) % filteredCards.length); }}>Next card →</button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {page === "Exam Practice" && (
+          <div>
+            <h2 style={styles.h1}>Exam Practice</h2>
+            <div style={{ marginBottom: "1rem", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <span style={styles.muted}>Topic:</span>
+              <select style={styles.select} value={filterTopic} onChange={e => { setFilterTopic(e.target.value); setExamIdx(0); setShowAnswer(false); setUserAnswer(""); setShowHint(false); }}>
+                {["All", ...new Set(examQuestions.map(q => q.topic))].map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            </div>
+            {filteredExams.length > 0 && (() => {
+              const q = filteredExams[examIdx % filteredExams.length];
+              return (
+                <div style={styles.card}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+                    <span style={styles.pill("#a78bfa")}>{q.topic}</span>
+                    <span style={{ background: "#7C3AED22", color: "#a78bfa", borderRadius: 8, padding: "2px 10px", fontSize: 13, fontWeight: 700 }}>{q.marks} marks</span>
+                  </div>
+                  <p style={{ color: "#f1f1f5", fontSize: 16, fontWeight: 500, marginBottom: "1rem" }}>{q.q}</p>
+                  <textarea style={styles.textarea} placeholder="Write your answer here..." value={userAnswer} onChange={e => setUserAnswer(e.target.value)} />
+                  <div style={{ display: "flex", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
+                    <button style={styles.outlineBtn} onClick={() => setShowHint(h => !h)}>{showHint ? "Hide hint" : "Show hint"}</button>
+                    <button style={styles.outlineBtn} onClick={() => setShowAnswer(a => !a)}>{showAnswer ? "Hide mark scheme" : "Show mark scheme"}</button>
+                    <button style={{ ...styles.btn(), marginLeft: "auto" }} onClick={() => { setExamIdx(i => (i + 1) % filteredExams.length); setUserAnswer(""); setShowAnswer(false); setShowHint(false); }}>Next question →</button>
+                  </div>
+                  {showHint && <div style={{ marginTop: 12, background: "#1a1228", border: "1px solid #7C3AED44", borderRadius: 8, padding: "0.75rem", color: "#a78bfa", fontSize: 14 }}><strong>Hint:</strong> {q.hint}</div>}
+                  {showAnswer && <div style={{ marginTop: 12, background: "#0f1f18", border: "1px solid #05966944", borderRadius: 8, padding: "0.75rem", color: "#6ee7b7", fontSize: 14 }}><strong>Mark scheme guidance:</strong> {q.hint} — Use {q.marks} clear points. Include AO1 (knowledge) and for 6+ mark questions, AO2/AO3 (application/evaluation).</div>}
+                </div>
+              );
+            })()}
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              {filteredExams.map((_, i) => (
+                <button key={i} style={{ width: 28, height: 28, borderRadius: 6, border: "none", background: i === examIdx % filteredExams.length ? "#7C3AED" : "#2a2a3a", color: i === examIdx % filteredExams.length ? "#fff" : "#9ca3af", cursor: "pointer", fontSize: 13, fontWeight: 600 }} onClick={() => { setExamIdx(i); setShowAnswer(false); setUserAnswer(""); setShowHint(false); }}>{i + 1}</button>
+              ))}
+            </div>
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
